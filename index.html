@@ -251,6 +251,38 @@
                         </div>
                     </div>
 
+                    <!-- IBAN Information Toggle -->
+                    <div class="advanced-toggle-wrapper">
+                        <div class="toggle-header" id="toggleIbanSettings">
+                            <span>Banka Bilgileri (Opsiyonel)</span>
+                            <div class="toggle-switch">
+                                <div class="toggle-knob"></div>
+                            </div>
+                        </div>
+
+                        <div id="ibanSettings" class="advanced-settings hidden">
+                            <div class="form-group">
+                                <label for="bankName">Banka Adı</label>
+                                <input type="text" id="bankName" placeholder="Örn: Ziraat Bankası">
+                            </div>
+                            <div class="form-group">
+                                <label for="ibanNumber">IBAN</label>
+                                <input type="text" id="ibanNumber" placeholder="TR00 0000 0000 0000 0000 0000 00" maxlength="34">
+                            </div>
+                            <div class="form-group">
+                                <label for="recipientName">Alıcı Adı</label>
+                                <input type="text" id="recipientName" placeholder="Örn: Mehmet Fatih Özkan">
+                            </div>
+                            <div class="form-group">
+                                <label for="paymentAmount">Tutar</label>
+                                <div class="input-wrapper suffix-wrapper">
+                                    <input type="number" id="paymentAmount" value="0" min="0" step="0.01">
+                                    <span class="suffix">₺</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Advanced Toggle -->
                     <div class="advanced-toggle-wrapper">
                         <div class="toggle-header" id="toggleAdvancedSettings">
@@ -715,6 +747,29 @@
                     <tr style="border-bottom: 1px solid #e5e7eb;">
                         <td style="padding: 12px 0; color: #666;">KDV Oranı</td>
                         <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quoteVAT"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- IBAN Information Section (Optional) -->
+            <div id="quoteIbanSection" style="margin-bottom: 40px; background: #f0f9ff; padding: 30px; border-radius: 16px; border-left: 4px solid #2563eb; display: none;">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #1a1a1a;">Banka Bilgileri</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                    <tr style="border-bottom: 1px solid #bfdbfe;">
+                        <td style="padding: 12px 0; color: #666; width: 40%;">Banka Adı</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quoteBankName">-</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #bfdbfe;">
+                        <td style="padding: 12px 0; color: #666;">IBAN</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a; font-family: monospace;" id="quoteIbanNumber">-</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #bfdbfe;">
+                        <td style="padding: 12px 0; color: #666;">Alıcı Adı</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quoteRecipientName">-</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 0; color: #666;">Tutar</td>
+                        <td style="padding: 12px 0; font-weight: 700; color: #2563eb; font-size: 16px;" id="quotePaymentAmount">-</td>
                     </tr>
                 </table>
             </div>

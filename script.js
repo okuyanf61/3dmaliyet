@@ -26,6 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Toggles
         toggleAdvancedSettings: document.getElementById('toggleAdvancedSettings'),
         advancedSettings: document.getElementById('advancedSettings'),
+        toggleIbanSettings: document.getElementById('toggleIbanSettings'),
+        ibanSettings: document.getElementById('ibanSettings'),
+        // IBAN Inputs
+        bankName: document.getElementById('bankName'),
+        ibanNumber: document.getElementById('ibanNumber'),
+        recipientName: document.getElementById('recipientName'),
+        paymentAmount: document.getElementById('paymentAmount'),
         // Slider
         marginSlider: document.getElementById('marginSlider'),
         marginDisplay: document.getElementById('marginDisplay')
@@ -426,6 +433,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Toggle IBAN Settings
+    if (inputs.toggleIbanSettings) {
+        inputs.toggleIbanSettings.addEventListener('click', () => {
+            inputs.ibanSettings.classList.toggle('hidden');
+        });
+    }
+
     // Listen to Advanced Inputs to update Machine Hourly Rate
     const advancedInputKeys = ['printerCost', 'lifeYears', 'maintenanceCost', 'uptime', 'powerConsumption', 'electricityCost', 'bufferFactor'];
     advancedInputKeys.forEach(key => {
@@ -573,6 +587,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const costs = currentCalculations.costs || {};
             const pricing = currentCalculations.pricing || {};
 
+            // Get IBAN information (optional)
+            const bankName = inputs.bankName?.value?.trim() || '';
+            const ibanNumber = inputs.ibanNumber?.value?.trim() || '';
+            const recipientName = inputs.recipientName?.value?.trim() || '';
+            const paymentAmount = parseFloat(inputs.paymentAmount?.value) || 0;
+
             // Format print time
             const totalPrintMinutes = (printHours * 60) + printMinutes;
             const printTimeStr = totalPrintMinutes > 0 
@@ -616,6 +636,20 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('quoteLaborTime').textContent = `${laborTime} dk`;
             document.getElementById('quoteVAT').textContent = `%${vatRate}`;
 
+            // Update IBAN information in template (if provided)
+            const ibanSection = document.getElementById('quoteIbanSection');
+            if (ibanSection) {
+                if (bankName || ibanNumber || recipientName || paymentAmount > 0) {
+                    ibanSection.style.display = 'block';
+                    document.getElementById('quoteBankName').textContent = bankName || '-';
+                    document.getElementById('quoteIbanNumber').textContent = ibanNumber || '-';
+                    document.getElementById('quoteRecipientName').textContent = recipientName || '-';
+                    document.getElementById('quotePaymentAmount').textContent = paymentAmount > 0 ? formatCurrencyDisplay(paymentAmount) : '-';
+                } else {
+                    ibanSection.style.display = 'none';
+                }
+            }
+
             // Create chart
             createCostChart(costs);
 
@@ -647,7 +681,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 costs,
                 pricing,
                 printerProfile,
-                materialType
+                materialType,
+                bankName,
+                ibanNumber,
+                recipientName,
+                paymentAmount
             };
 
             // Save data to localStorage
