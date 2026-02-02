@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Baskı Maliyet Hesaplayıcı</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for cost breakdown pie chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF and Image Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <div class="top-bar-inner">
+            <div class="brand">
+                <i data-lucide="printer" class="brand-icon"></i>
+                <span class="brand-name">3D Baskı Maliyet Hesaplayıcı</span>
+            </div>
+            <!-- <div class="top-actions"></div> -->
+        </div>
+    </div>
+
+    <div class="container main-container">
+        <main class="calculator-grid">
+            <!-- LEFT COLUMN: INPUTS -->
+            <section class="inputs-section">
+
+                <!-- Project Details Card -->
+                <div class="card project-details-card">
+                    <div class="card-header">
+                        <h2>Proje Detayları</h2>
+                    </div>
+
+                    <div class="project-details-grid">
+                        <!-- Top Row: Name & Profile -->
+                        <div class="form-group">
+                            <label for="projectName">
+                                Parça Adı
+                            </label>
+                            <input type="text" id="projectName" placeholder="Örn: Telefon Standı">
+                        </div>
+                        <div class="form-group">
+                            <label for="printerProfile">
+                                Yazıcı Profili
+                                <div class="tooltip-wrapper">
+                                    <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                    <span class="tooltip-text">Makine ayarlarını otomatik doldurmak için bir yazıcı
+                                        profili seçin.</span>
+                                </div>
+                            </label>
+                            <select id="printerProfile">
+                                <option value="bambulabp2s" selected>BambuLab P2S</option>
+                                <option value="custom">Genel / Özel</option>
+                                <option value="ender3s1pro">Creality Ender 3 S1 Pro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Filament Section (Inset) -->
+                    <div class="filament-section-inset">
+                        <div class="form-group">
+                            <label for="materialType">
+                                Malzeme
+                                <div class="tooltip-wrapper">
+                                    <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                    <span class="tooltip-text">Kullanılan filament türünü seçin.</span>
+                                </div>
+                            </label>
+                            <select id="materialType">
+                                <option value="PLA">PLA</option>
+                                <option value="PLA-Rainbow">PLA-Rainbow</option>
+                                <option value="PETG">PETG</option>
+                            </select>
+                        </div>
+                        <div class="two-col-grid">
+                            <div class="form-group">
+                                <label for="materialCost">
+                                    Maliyet / kg
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                        <span class="tooltip-text">Bir kilogram filament için ödediğiniz ücret.</span>
+                                    </div>
+                                </label>
+                                <div class="input-wrapper suffix-wrapper">
+                                    <input type="number" id="materialCost" value="640" min="0">
+                                    <span class="suffix">₺</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="partWeight">
+                                    Ağırlık
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                        <span class="tooltip-text">Baskıdan sonraki parça ağırlığı (destekler
+                                            dahil).</span>
+                                    </div>
+                                </label>
+                                <div class="input-wrapper suffix-wrapper">
+                                    <input type="number" id="partWeight" value="0" min="0">
+                                    <span class="suffix">g</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Printing Time -->
+                    <div class="form-group">
+                        <label>
+                            Baskı Süresi
+                            <div class="tooltip-wrapper">
+                                <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                <span class="tooltip-text">Yazıcının bu parçayı basmak için harcadığı toplam
+                                    süre.</span>
+                            </div>
+                        </label>
+                        <div class="two-col-grid">
+                            <div class="input-wrapper suffix-wrapper">
+                                <input type="number" id="printHours" value="0" min="0">
+                                <span class="suffix">sa</span>
+                            </div>
+                            <div class="input-wrapper suffix-wrapper">
+                                <input type="number" id="printMinutes" value="0" min="0" max="59">
+                                <span class="suffix">dk</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Labor -->
+                    <div class="form-group">
+                        <label for="laborTime">
+                            İşçilik Süresi
+                            <div class="tooltip-wrapper">
+                                <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                <span class="tooltip-text">Hazırlık, destek temizleme ve son işlemler için harcanan
+                                    manuel süre.</span>
+                            </div>
+                        </label>
+                        <div class="input-wrapper suffix-wrapper">
+                            <input type="number" id="laborTime" value="0" min="0">
+                            <span class="suffix">dk</span>
+                        </div>
+                    </div>
+
+                    <!-- Extra Costs -->
+                    <div class="two-col-grid">
+                        <div class="form-group">
+                            <label for="hardwareCost">
+                                Donanım Maliyeti
+                                <div class="tooltip-wrapper">
+                                    <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                    <span class="tooltip-text">Vida, rulman, mıknatıs vb. ek parça maliyetleri.</span>
+                                </div>
+                            </label>
+                            <div class="input-wrapper suffix-wrapper">
+                                <input type="number" id="hardwareCost" value="0" min="0">
+                                <span class="suffix">₺</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="packagingCost">
+                                Paketleme / Kargo
+                                <div class="tooltip-wrapper">
+                                    <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                    <span class="tooltip-text">Kutu, dolgu malzemesi ve kargo ücretleri.</span>
+                                </div>
+                            </label>
+                            <div class="input-wrapper suffix-wrapper">
+                                <input type="number" id="packagingCost" value="0" min="0">
+                                <span class="suffix">₺</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VAT -->
+                    <div class="form-group">
+                        <label for="vatRate">KDV Oranı</label>
+                        <div class="input-wrapper suffix-wrapper">
+                            <input type="number" id="vatRate" value="20" min="0">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Toggle -->
+                    <div class="advanced-toggle-wrapper">
+                        <div class="toggle-header" id="toggleAdvancedSettings">
+                            <span>Gelişmiş Ayarlar</span>
+                            <div class="toggle-switch">
+                                <div class="toggle-knob"></div>
+                            </div>
+                        </div>
+
+                        <div id="advancedSettings" class="advanced-settings hidden">
+                            <div class="form-group">
+                                <label for="materialEfficiency">
+                                    Malzeme Verimlilik Faktörü
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                        <span class="tooltip-text">Atık malzeme (destek, purge) çarpanı. 1.1 = %10
+                                            atık.</span>
+                                    </div>
+                                </label>
+                                <div class="input-wrapper suffix-wrapper">
+                                    <input type="number" id="materialEfficiency" value="1.1" min="1" step="0.05">
+                                    <span class="suffix">x</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="machineHourlyRate">
+                                    Makine Saat Ücreti
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                        <span class="tooltip-text">Makinenin saatlik amortisman ve işletme
+                                            maliyeti.</span>
+                                    </div>
+                                </label>
+                                <div class="input-wrapper suffix-wrapper">
+                                    <input type="number" id="machineHourlyRate" value="8.07" min="0" step="0.01">
+                                    <span class="suffix">₺</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="laborHourlyRate">
+                                    İşçilik Saat Ücreti
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                        <span class="tooltip-text">Operatörün veya teknisyenin saatlik ücreti.</span>
+                                    </div>
+                                </label>
+                                <div class="input-wrapper suffix-wrapper">
+                                    <input type="number" id="laborHourlyRate" value="100" min="0">
+                                    <span class="suffix">₺</span>
+                                </div>
+                            </div>
+
+                            <hr class="divider">
+
+                            <div class="three-col-grid">
+                                <div class="form-group">
+                                    <label for="printerCost">
+                                        Yazıcı
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Yazıcının satın alma fiyatı.</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="printerCost" value="45000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lifeYears">
+                                        Ömür
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Yazıcının beklenen toplam çalışma ömrü
+                                                (saat).</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="lifeYears" value="3">
+                                </div>
+                                <div class="form-group">
+                                    <label for="maintenanceCost">
+                                        Bakım
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Yazıcı fiyatına oranla yıllık bakım maliyeti
+                                                yüzdesi.</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="maintenanceCost" value="3800">
+                                </div>
+                            </div>
+
+                            <div class="two-col-grid">
+                                <div class="form-group">
+                                    <label for="powerConsumption">
+                                        Güç (W)
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Yazıcının çalışırken tükettiği ortalama güç
+                                                (Watt).</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="powerConsumption" value="220">
+                                </div>
+                                <div class="form-group">
+                                    <label for="electricityCost">
+                                        Elektrik (₺)
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Elektriğin kWh başına birim fiyatı.</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="electricityCost" value="3.89">
+                                </div>
+                            </div>
+
+                            <div class="two-col-grid">
+                                <div class="form-group">
+                                    <label for="uptime">
+                                        Çalışma %
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Yazıcının günlük aktif çalışma oranı.</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="uptime" value="40">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bufferFactor">
+                                        Tampon
+                                        <div class="tooltip-wrapper">
+                                            <i data-lucide="help-circle" class="tooltip-icon"></i>
+                                            <span class="tooltip-text">Başarısız baskı ihtimaline karşı eklenen güvenlik
+                                                payı.</span>
+                                        </div>
+                                    </label>
+                                    <input type="number" id="bufferFactor" value="1.3" step="0.1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: RESULTS -->
+            <section class="results-section">
+
+                <!-- 1. Suggested Pricing Card -->
+                <div class="card pricing-card">
+                    <div class="card-header">
+                        <h2>Önerilen Fiyatlandırma</h2>
+                    </div>
+
+                    <!-- 2x2 Grid for Presets -->
+                    <div class="pricing-presets-grid">
+                        <div class="preset-box competitive">
+                            <div class="preset-header">
+                                <span class="dot-icon"></span>
+                                <span>Rekabetçi</span>
+                            </div>
+                            <div class="preset-price" id="priceCompetitive">0.00 ₺</div>
+                            <small id="priceCompetitiveTax" class="tax-info">+KDV</small>
+                        </div>
+                        <div class="preset-box standard">
+                            <div class="preset-header">
+                                <span class="dot-icon"></span>
+                                <span>Standart</span>
+                            </div>
+                            <div class="preset-price" id="priceStandard">0.00 ₺</div>
+                            <small id="priceStandardTax" class="tax-info">+KDV</small>
+                        </div>
+                        <div class="preset-box premium">
+                            <div class="preset-header">
+                                <span class="dot-icon"></span>
+                                <span>Premium</span>
+                            </div>
+                            <div class="preset-price" id="pricePremium">0.00 ₺</div>
+                            <small id="pricePremiumTax" class="tax-info">+KDV</small>
+                        </div>
+                        <div class="preset-box luxury">
+                            <div class="preset-header">
+                                <span class="dot-icon"></span>
+                                <span>Lüks</span>
+                            </div>
+                            <div class="preset-price" id="priceLuxury">0.00 ₺</div>
+                            <small id="priceLuxuryTax" class="tax-info">+KDV</small>
+                        </div>
+                    </div>
+
+                    <!-- Custom Margin Section -->
+                    <div class="custom-margin-section">
+                        <div class="margin-header">
+                            <span>Kar Marjı</span>
+                            <span class="margin-badge" id="marginDisplay">%40</span>
+                        </div>
+                        <input type="range" min="0" max="200" value="40" class="margin-slider" id="marginSlider">
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="save-btn">Teklifi Kaydet</button>
+                    </div>
+                </div>
+
+                <!-- 2. Combined Cost Analysis Card -->
+                <div class="card cost-analysis-card">
+                    <!-- Upper Section: Cost Breakdown -->
+                    <div class="cost-breakdown-section">
+                        <div class="section-header">
+                            <h2>Maliyet Dökümü</h2>
+                        </div>
+
+                        <!-- 2x3 Grid Layout for Cost Breakdown -->
+                        <div class="breakdown-grid">
+                            <!-- Row 1, Col 1: Malzeme Maliyeti -->
+                            <div class="breakdown-card-item">
+                                <div class="breakdown-card-header">
+                                    <span class="breakdown-card-label">Malzeme Maliyeti</span>
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="breakdown-info-icon"></i>
+                                        <span class="tooltip-text">Kullanılan filament maliyeti (ağırlık × birim fiyat × verimlilik faktörü)</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-card-value" id="resMaterialCost">₺0,00</div>
+                            </div>
+
+                            <!-- Row 1, Col 2: Donanım Maliyeti -->
+                            <div class="breakdown-card-item">
+                                <div class="breakdown-card-header">
+                                    <span class="breakdown-card-label">Donanım Maliyeti</span>
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="breakdown-info-icon"></i>
+                                        <span class="tooltip-text">Vida, rulman, mıknatıs vb. ek parça maliyetleri</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-card-value" id="resHardwareCost">₺0,00</div>
+                            </div>
+
+                            <!-- Row 2, Col 1: Ambalaj Maliyeti -->
+                            <div class="breakdown-card-item">
+                                <div class="breakdown-card-header">
+                                    <span class="breakdown-card-label">Paketleme / Kargo</span>
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="breakdown-info-icon"></i>
+                                        <span class="tooltip-text">Kutu, dolgu malzemesi ve kargo ücretleri</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-card-value" id="resPackagingCost">₺0,00</div>
+                            </div>
+
+                            <!-- Row 2, Col 2: İşçilik Maliyeti -->
+                            <div class="breakdown-card-item">
+                                <div class="breakdown-card-header">
+                                    <span class="breakdown-card-label">İşçilik Maliyeti</span>
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="breakdown-info-icon"></i>
+                                        <span class="tooltip-text">Hazırlık, destek temizleme ve son işlemler için harcanan manuel süre maliyeti</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-card-value" id="resLaborCost">₺0,00</div>
+                            </div>
+
+                            <!-- Row 3, Col 1: Makine Maliyeti -->
+                            <div class="breakdown-card-item">
+                                <div class="breakdown-card-header">
+                                    <span class="breakdown-card-label">Makine Maliyeti</span>
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="breakdown-info-icon"></i>
+                                        <span class="tooltip-text">Amortisman, bakım ve elektrik maliyetleri dahil makine kullanım ücreti</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-card-value" id="resMachineCost">₺0,00</div>
+                            </div>
+
+                            <!-- Row 3, Col 2: Toplam Nihai Maliyet (Highlighted) -->
+                            <div class="breakdown-card-item breakdown-card-total">
+                                <div class="breakdown-card-header">
+                                    <span class="breakdown-card-label">Toplam Nihai Maliyet</span>
+                                    <div class="tooltip-wrapper">
+                                        <i data-lucide="help-circle" class="breakdown-info-icon"></i>
+                                        <span class="tooltip-text">Tüm maliyet bileşenlerinin toplamı</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-card-value" id="resTotalCost">₺0,00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lower Section: Cost Distribution -->
+                    <div class="cost-distribution-section">
+                        <div class="section-header cost-distribution-header">
+                            <h2>Maliyet Dağılımı</h2>
+                        </div>
+                        
+                        <div class="chart-container-wrapper">
+                            <div class="chart-container">
+                            <div id="chartNoDataMessage" class="chart-no-data" style="display: flex;">Maliyet verisi mevcut değil</div>
+                            <div id="chartContent" class="chart-content" style="display: none;">
+                                <!-- Donut Chart + Legend -->
+                                <div class="donut-section">
+                                    <div class="donut-chart-wrapper">
+                                        <canvas id="costBreakdownChart"></canvas>
+                                        <div class="donut-center">
+                                            <div class="donut-total-amount" id="donutTotalAmount">₺0,00</div>
+                                            <div class="donut-total-label">Toplam</div>
+                                        </div>
+                                    </div>
+                                    <div class="chart-legend" id="chartLegend">
+                                        <!-- Legend items will be dynamically generated -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Summary Section -->
+                                <div class="chart-summary">
+                                    <div class="summary-left">
+                                        <div class="summary-title">Toplam Nihai Maliyet</div>
+                                        <div class="summary-subtitle" id="summarySubtitle">4 maliyet bileşenleri</div>
+                                    </div>
+                                    <div class="summary-right">
+                                        <div class="summary-amount" id="summaryAmount">₺0,00</div>
+                                        <div class="summary-info" id="summaryInfo">En büyük: Malzeme (0%)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="preview-modal" style="display: none;">
+        <div class="preview-modal-overlay"></div>
+        <div class="preview-modal-content">
+            <div class="preview-modal-header">
+                <h2>Teklif Önizlemesi</h2>
+                <button class="preview-modal-close" id="closePreviewModal">&times;</button>
+            </div>
+            <div class="preview-modal-body">
+                <div id="previewContainer"></div>
+            </div>
+            <div class="preview-modal-footer">
+                <button class="preview-btn preview-btn-pdf" id="downloadPDF">
+                    <i data-lucide="file-text"></i> PDF İndir
+                </button>
+                <button class="preview-btn preview-btn-image" id="downloadImage">
+                    <i data-lucide="image"></i> Görsel İndir
+                </button>
+                <button class="preview-btn preview-btn-both" id="downloadBoth">
+                    <i data-lucide="download"></i> Her İkisini İndir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Quote Template for PDF/Image Export -->
+    <div id="quoteTemplate" style="position: absolute; left: -9999px; width: 800px; background: white; padding: 0;">
+        <div style="padding: 60px; font-family: 'Inter', sans-serif; color: #1a1a1a;">
+            <!-- Header -->
+            <div style="text-align: center; margin-bottom: 50px; border-bottom: 3px solid #2563eb; padding-bottom: 30px;">
+                <div style="font-size: 36px; font-weight: 800; color: #2563eb; margin-bottom: 10px;">3D Baskı Teklifi</div>
+                <div style="font-size: 14px; color: #666; font-weight: 500;" id="quoteDate"></div>
+            </div>
+
+            <!-- Project Info -->
+            <div style="margin-bottom: 40px;">
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 20px; color: #1a1a1a;" id="quoteProjectName">Proje Adı</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 14px; color: #666;">
+                    <div><strong>Yazıcı:</strong> <span id="quotePrinter"></span></div>
+                    <div><strong>Malzeme:</strong> <span id="quoteMaterial"></span></div>
+                </div>
+            </div>
+
+            <!-- Pricing Section -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px; border-radius: 20px; margin-bottom: 40px; color: white;">
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 20px; opacity: 0.9;">Önerilen Fiyatlandırma</div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div style="background: rgba(255,255,255,0.15); padding: 20px; border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">Rekabetçi</div>
+                        <div style="font-size: 28px; font-weight: 800;" id="quotePriceCompetitive">₺0,00</div>
+                        <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;" id="quotePriceCompetitiveTax"></div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 12px; backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.3);">
+                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">Standart (Önerilen)</div>
+                        <div style="font-size: 32px; font-weight: 800;" id="quotePriceStandard">₺0,00</div>
+                        <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;" id="quotePriceStandardTax"></div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.15); padding: 20px; border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">Premium</div>
+                        <div style="font-size: 28px; font-weight: 800;" id="quotePricePremium">₺0,00</div>
+                        <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;" id="quotePricePremiumTax"></div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.15); padding: 20px; border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">Lüks</div>
+                        <div style="font-size: 28px; font-weight: 800;" id="quotePriceLuxury">₺0,00</div>
+                        <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;" id="quotePriceLuxuryTax"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Breakdown -->
+            <div style="margin-bottom: 40px;">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 25px; color: #1a1a1a;">Maliyet Dökümü</div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+                    <div style="background: #f0f9ff; padding: 20px; border-radius: 12px; border-left: 4px solid #3b82f6;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Malzeme</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #1a1a1a;" id="quoteCostMaterial">₺0,00</div>
+                    </div>
+                    <div style="background: #fff7ed; padding: 20px; border-radius: 12px; border-left: 4px solid #f97316;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Makine</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #1a1a1a;" id="quoteCostMachine">₺0,00</div>
+                    </div>
+                    <div style="background: #f0fdf4; padding: 20px; border-radius: 12px; border-left: 4px solid #10b981;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">İşçilik</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #1a1a1a;" id="quoteCostLabor">₺0,00</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div style="background: #faf5ff; padding: 20px; border-radius: 12px; border-left: 4px solid #8b5cf6;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Donanım</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #1a1a1a;" id="quoteCostHardware">₺0,00</div>
+                    </div>
+                    <div style="background: #fef3c7; padding: 20px; border-radius: 12px; border-left: 4px solid #f59e0b;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Paketleme / Kargo</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #1a1a1a;" id="quoteCostPackaging">₺0,00</div>
+                    </div>
+                    <div style="background: #fee2e2; padding: 20px; border-radius: 12px; border-left: 4px solid #ef4444;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Toplam</div>
+                        <div style="font-size: 24px; font-weight: 800; color: #dc2626;" id="quoteCostTotal">₺0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Distribution Chart -->
+            <div style="margin-bottom: 40px; background: #f9fafb; padding: 30px; border-radius: 16px;">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 25px; color: #1a1a1a;">Maliyet Dağılımı</div>
+                <div id="quoteChartContainer" style="display: flex; align-items: center; justify-content: space-between; gap: 40px;">
+                    <!-- Bar Chart will be inserted here -->
+                    <div id="quoteBarChart" style="flex: 1; min-height: 200px;"></div>
+                    <!-- Legend -->
+                    <div id="quoteChartLegend" style="flex: 0 0 200px;"></div>
+                </div>
+            </div>
+
+            <!-- Details Table -->
+            <div style="margin-bottom: 40px;">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #1a1a1a;">Proje Detayları</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 12px 0; color: #666; width: 40%;">Parça Ağırlığı</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quoteWeight"></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 12px 0; color: #666;">Baskı Süresi</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quotePrintTime"></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 12px 0; color: #666;">İşçilik Süresi</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quoteLaborTime"></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 12px 0; color: #666;">KDV Oranı</td>
+                        <td style="padding: 12px 0; font-weight: 600; color: #1a1a1a;" id="quoteVAT"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Footer -->
+            <div style="text-align: center; padding-top: 30px; border-top: 2px solid #e5e7eb; color: #999; font-size: 12px;">
+                Bu teklif 3D Baskı Maliyet Hesaplayıcı ile oluşturulmuştur.
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
