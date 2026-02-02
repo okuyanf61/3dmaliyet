@@ -20,7 +20,69 @@
     <div class="top-bar">
         <div class="top-bar-inner">
             <div class="brand">
-                <i data-lucide="printer" class="brand-icon"></i>
+                <div class="brand-logo" aria-label="3D Baskı Maliyet Hesaplayıcı logosu">
+                    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                        <!-- Dış 3B küp -->
+                        <path
+                            d="M32 6L10 18v28l22 12 22-12V18L32 6z"
+                            fill="url(#logo-grad-outer)"
+                        />
+                        <!-- İç katman (3D baskı hacmi) -->
+                        <path
+                            d="M32 13L16 22v20l16 9 16-9V22L32 13z"
+                            fill="url(#logo-grad-inner)"
+                        />
+                        <!-- Tabla -->
+                        <path
+                            d="M16 38l16 9 16-9"
+                            fill="none"
+                            stroke="rgba(15,23,42,0.18)"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <!-- Nozul / baskı kafası -->
+                        <path
+                            d="M26 18h12v7l-3 4h-6l-3-4z"
+                            fill="#0f172a"
+                            fill-opacity="0.85"
+                        />
+                        <path
+                            d="M32 29v4"
+                            stroke="#0f172a"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+                        <!-- İnce katman çizgileri -->
+                        <path
+                            d="M22 32h20M22 35h20"
+                            stroke="rgba(15,23,42,0.22)"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                        />
+                        <!-- Işık vurgusu -->
+                        <path
+                            d="M12 20L32 9l20 11"
+                            fill="none"
+                            stroke="rgba(255,255,255,0.55)"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                        />
+                        <!-- Degrade tanımları -->
+                        <defs>
+                            <linearGradient id="logo-grad-outer" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                                <stop offset="0" stop-color="#1d4ed8" />
+                                <stop offset="0.5" stop-color="#2563eb" />
+                                <stop offset="1" stop-color="#22c1c3" />
+                            </linearGradient>
+                            <linearGradient id="logo-grad-inner" x1="16" y1="14" x2="48" y2="49" gradientUnits="userSpaceOnUse">
+                                <stop offset="0" stop-color="#eff6ff" />
+                                <stop offset="0.5" stop-color="#bfdbfe" />
+                                <stop offset="1" stop-color="#93c5fd" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
                 <span class="brand-name">3D Baskı Maliyet Hesaplayıcı</span>
             </div>
             <div class="top-actions" style="display: flex; align-items: center; gap: 16px;">
