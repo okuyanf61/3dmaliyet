@@ -47,9 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Material Defaults (TL/kg)
     const MATERIAL_PRICES = {
-        'PLA': 640,
-        'PLA-Rainbow': 685,
-        'PETG': 710,
+        'PLA': 705,
+        'PLA-Rainbow': 745,
+        'PETG': 775,
     };
 
     // Outputs
