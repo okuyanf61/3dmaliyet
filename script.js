@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const maintenance = parseFloat(inputs.maintenanceCost.value) || 0;
         const uptimePercent = parseFloat(inputs.uptime.value) || 20;
         const powerW = parseFloat(inputs.powerConsumption.value) || 350;
-        const electricityRate = parseFloat(inputs.electricityCost.value) || 3.5;
+        const electricityRate = parseFloat(inputs.electricityCost.value) || 4.75;
         const buffer = parseFloat(inputs.bufferFactor.value) || 1.1;
 
         // Hours per year based on uptime percentage
@@ -459,7 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Printer Profile Constants (Detailed)
     const PRINTER_DEFAULTS = {
         'ender3s1pro': { cost: 15000, power: 110, life: 3, maintenance: 1500, uptime: 40 },
-        'bambulabp2s': { cost: 45000, power: 220, life: 3, maintenance: 3800, uptime: 40 }
+        'bambulabp2s': { cost: 46500, power: 350, life: 3, maintenance: 3800, uptime: 40 }
     };
 
     // Update Printer Profile logic to populate defaults
